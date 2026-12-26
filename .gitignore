@@ -2,3 +2,8 @@ AGENT.md
 DESIGN.md
 PRD.md
 PROMPT.md
+
+node_modules/
+dist/
+.test-dist/
+.grumpilan-cache/
