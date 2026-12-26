@@ -27,8 +27,8 @@
     "node": ">=18"
   },
   "bin": {
-    "grumpilan": "./bin/grumpilan.js",
-    "grum": "./bin/grumpilan.js"
+    "grumpilan": "bin/grumpilan.js",
+    "grum": "bin/grumpilan.js"
   },
   "main": "./dist/config.js",
   "types": "./dist/types/config.d.ts",
