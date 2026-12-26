@@ -27,17 +27,17 @@ npx grumpilan@canary preview
 
 ## Dokumentasi
 
-- [Memulai & CLI](./docs/getting-started.md)
-- [Sintaks `.grum` & Runes](./docs/syntax-grum.md)
-- [Dual-Mounting, Aset, & Graceful Skip](./docs/mounting-and-assets.md)
-- [Konfigurasi `grumpilan.config.js` & Setup VS Code](./docs/configuration.md)
+- [Memulai & CLI](https://github.com/grumpilan/grumpilan/blob/main/docs/getting-started.md)
+- [Sintaks `.grum` & Runes](https://github.com/grumpilan/grumpilan/blob/main/docs/syntax-grum.md)
+- [Dual-Mounting, Aset, & Graceful Skip](https://github.com/grumpilan/grumpilan/blob/main/docs/mounting-and-assets.md)
+- [Konfigurasi `grumpilan.config.js` & Setup VS Code](https://github.com/grumpilan/grumpilan/blob/main/docs/configuration.md)
 
 Untuk kontributor / maintainer:
 
-- [Arsitektur Internal](./docs-dev/architecture.md)
-- [Compiler `.grum` & Runtime Signals](./docs-dev/compiler-and-runtime.md)
-- [Kontribusi, Testing, & Rilis Canary](./docs-dev/contributing-and-release.md)
+- [Arsitektur Internal](https://github.com/grumpilan/grumpilan/blob/main/docs-dev/architecture.md)
+- [Compiler `.grum` & Runtime Signals](https://github.com/grumpilan/grumpilan/blob/main/docs-dev/compiler-and-runtime.md)
+- [Kontribusi, Testing, & Rilis Canary](https://github.com/grumpilan/grumpilan/blob/main/docs-dev/contributing-and-release.md)
 
 ## Lisensi
 
-[MIT](./LICENSE)
+[MIT](https://github.com/grumpilan/grumpilan/blob/main/LICENSE)
