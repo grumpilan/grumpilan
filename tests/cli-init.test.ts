@@ -127,6 +127,49 @@ describe('config', () => {
 
     await assert.rejects(() => loadConfig(dir), /build\.minify/);
   });
+
+  it('memuat grumpilan.config.js ESM di proyek CommonJS (npm init -y) dan dengan relative import', async () => {
+    const cjsDir = createTempDir();
+    writeFileSync(join(cjsDir, 'package.json'), JSON.stringify({ name: 'cjs-app', type: 'commonjs' }), 'utf8');
+    writeFileSync(
+      join(cjsDir, 'grumpilan.config.js'),
+      'export default { outDir: "public", dev: { port: 4000 } };',
+      'utf8',
+    );
+
+    const cjsConfig = await loadConfig(cjsDir);
+    assert.equal(cjsConfig.outDir, 'public');
+    assert.equal(cjsConfig.dev.port, 4000);
+
+    const typelessDir = createTempDir();
+    writeFileSync(join(typelessDir, 'package.json'), JSON.stringify({ name: 'typeless-app' }), 'utf8');
+    writeFileSync(
+      join(typelessDir, 'helper.mjs'),
+      'export const targetDir = "build-out";',
+      'utf8',
+    );
+    writeFileSync(
+      join(typelessDir, 'grumpilan.config.js'),
+      'import { targetDir } from "./helper.mjs";\nexport default { outDir: targetDir };',
+      'utf8',
+    );
+
+    const typelessConfig = await loadConfig(typelessDir);
+    assert.equal(typelessConfig.outDir, 'build-out');
+    const leftover = readdirSync(typelessDir).filter((name) => name.startsWith('.grumpilan-config-'));
+    assert.deepEqual(leftover, []);
+
+    const esmDir = createTempDir();
+    writeFileSync(join(esmDir, 'package.json'), JSON.stringify({ name: 'esm-app', type: 'module' }), 'utf8');
+    writeFileSync(
+      join(esmDir, 'grumpilan.config.js'),
+      'export default { preview: { port: 9090 } };',
+      'utf8',
+    );
+
+    const esmConfig = await loadConfig(esmDir);
+    assert.equal(esmConfig.preview.port, 9090);
+  });
 });
 
 describe('init command', () => {

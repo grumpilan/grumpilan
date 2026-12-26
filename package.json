@@ -4,6 +4,25 @@
   "description": "Zero-config frontend framework and build tool with fine-grained reactivity (.grum)",
   "type": "module",
   "license": "MIT",
+  "keywords": [
+    "grumpilan",
+    "grum",
+    "frontend",
+    "framework",
+    "signals",
+    "runes",
+    "bundler",
+    "esbuild",
+    "zero-config"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/grumpilan/grumpilan.git"
+  },
+  "homepage": "https://github.com/grumpilan/grumpilan#readme",
+  "bugs": {
+    "url": "https://github.com/grumpilan/grumpilan/issues"
+  },
   "engines": {
     "node": ">=18"
   },

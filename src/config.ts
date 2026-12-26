@@ -1,5 +1,5 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type {
   GrumpilanBuildConfig,
@@ -285,6 +285,75 @@ export function resolveConfig(userConfig: GrumpilanUserConfig = {}): GrumpilanCo
 }
 
 /**
+ * Mencari nilai field `type` pada `package.json` terdekat di atas direktori target.
+ *
+ * @param startDir - Direktori awal pencarian.
+ * @returns `'module'`, `'commonjs'` (termasuk bila field `type` tidak diisi), atau `null` jika tidak ada `package.json`.
+ */
+function findNearestPackageType(startDir: string): 'module' | 'commonjs' | null {
+  let currentDir = startDir;
+
+  while (true) {
+    const pkgPath = join(currentDir, 'package.json');
+    if (existsSync(pkgPath)) {
+      try {
+        const parsed: unknown = JSON.parse(readFileSync(pkgPath, 'utf8'));
+        if (isPlainObject(parsed) && parsed['type'] === 'module') {
+          return 'module';
+        }
+        return 'commonjs';
+      } catch {
+        return 'commonjs';
+      }
+    }
+
+    const parentDir = dirname(currentDir);
+    if (parentDir === currentDir) {
+      return null;
+    }
+    currentDir = parentDir;
+  }
+}
+
+/**
+ * Memuat modul `grumpilan.config.js` secara aman pada proyek ESM, CommonJS, maupun tanpa `package.json`.
+ *
+ * @param configPath - Path absolut file konfigurasi.
+ * @returns Nilai modul hasil dynamic `import()`.
+ */
+async function importConfigModule(configPath: string): Promise<unknown> {
+  const cacheBust = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const pkgType = findNearestPackageType(dirname(configPath));
+
+  if (pkgType === 'module') {
+    return import(`${pathToFileURL(configPath).href}?t=${cacheBust}`);
+  }
+
+  const source = readFileSync(configPath, 'utf8');
+  const looksLikeEsm = /\bexport\s+(?:default|\{|const|let|var|function|async|class)\b|^\s*import\s+/m.test(
+    source,
+  );
+  if (!looksLikeEsm) {
+    return import(`${pathToFileURL(configPath).href}?t=${cacheBust}`);
+  }
+
+  const hasImportOrReexport = /^\s*import\s|^\s*export\s+[\s\S]*?\bfrom\s+['"]/m.test(source);
+  if (!hasImportOrReexport) {
+    const codeWithBust = `${source}\n// grumpilan-cache-bust: ${cacheBust}\n`;
+    const dataUrl = `data:text/javascript;base64,${Buffer.from(codeWithBust, 'utf8').toString('base64')}`;
+    return import(dataUrl);
+  }
+
+  const tempConfigPath = join(dirname(configPath), `.grumpilan-config-${process.pid}-${cacheBust}.mjs`);
+  writeFileSync(tempConfigPath, source, 'utf8');
+  try {
+    return await import(pathToFileURL(tempConfigPath).href);
+  } finally {
+    rmSync(tempConfigPath, { force: true });
+  }
+}
+
+/**
  * Memuat dan memvalidasi `grumpilan.config.js` beserta metadata lokasi filenya.
  * Jika file tidak ditemukan, fungsi mengembalikan salinan `DEFAULT_CONFIG` tanpa error.
  *
@@ -301,12 +370,9 @@ export async function loadConfigWithMeta(cwd: string = process.cwd()): Promise<L
     };
   }
 
-  const cacheBust = `?t=${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const moduleUrl = `${pathToFileURL(configPath).href}${cacheBust}`;
-
   let loadedModule: unknown;
   try {
-    loadedModule = await import(moduleUrl);
+    loadedModule = await importConfigModule(configPath);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Gagal memuat ${configPath}: ${message}`);
