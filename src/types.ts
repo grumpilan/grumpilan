@@ -288,3 +288,37 @@ export interface PreviewServerHandle {
   /** Menutup server HTTP secara bersih. */
   close: () => Promise<void>;
 }
+
+/**
+ * Opsi untuk perintah `grumpilan build`.
+ */
+export interface BuildCommandOptions {
+  /** Direktori root proyek pengguna (default: `process.cwd()`). */
+  cwd?: string;
+  /** Override direktori output build produksi. */
+  outDir?: string;
+  /** Menonaktifkan output log ke console (berguna untuk pengujian otomatis). */
+  silent?: boolean;
+}
+
+/**
+ * Opsi untuk perintah `grumpilan dev`.
+ */
+export interface DevCommandOptions {
+  /** Direktori root proyek pengguna (default: `process.cwd()`). */
+  cwd?: string;
+  /** Override nomor port development server. */
+  port?: number;
+  /** Override alamat host development server. */
+  host?: string;
+  /** Menonaktifkan output log ke console (berguna untuk pengujian otomatis). */
+  silent?: boolean;
+}
+
+/**
+ * Handle server development aktif lengkap dengan WebSocket live-reload dan file watcher.
+ */
+export interface DevServerHandle extends PreviewServerHandle {
+  /** Menjalankan ulang build dev secara manual dan mengirim sinyal reload ke klien. */
+  rebuild: () => Promise<BundleResult>;
+}

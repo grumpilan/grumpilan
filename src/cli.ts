@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { runBuild } from './commands/build.js';
+import { runDev } from './commands/dev.js';
 import { runInit } from './commands/init.js';
 import { runPreview } from './commands/preview.js';
 import type { CliCommandName, ParsedCliArgs } from './types.js';
@@ -22,8 +24,8 @@ Penggunaan:
 
 Perintah:
   init [dir]    Membuat struktur proyek Grumpilan baru
-  dev           Menjalankan development server dengan auto-reload (segera hadir di Fase 4)
-  build         Mem-build aplikasi produksi ke folder dist/ (segera hadir di Fase 4)
+  dev           Menjalankan development server dengan auto-reload
+  build         Mem-build aplikasi produksi ke folder dist/
   preview       Menjalankan static preview server untuk folder dist/
 
 Opsi:
@@ -189,13 +191,18 @@ export async function runCli(argv: string[] = process.argv.slice(2)): Promise<nu
         });
         return 0;
       }
-      case 'dev':
+      case 'dev': {
+        await runDev({
+          port: parsed.port,
+          host: parsed.host,
+        });
+        return 0;
+      }
       case 'build': {
-        console.error(
-          `Perintah "${parsed.command}" belum diimplementasikan pada Fase 1 (akan dihubungkan pada Fase 4).`,
-        );
-        process.exitCode = 1;
-        return 1;
+        await runBuild({
+          outDir: parsed.outDir,
+        });
+        return 0;
       }
     }
   } catch (error) {
