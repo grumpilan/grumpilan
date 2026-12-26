@@ -1,0 +1,52 @@
+<script>
+  let count = $state(0);
+
+  function increment() {
+    count += 1;
+  }
+</script>
+
+<main class="container">
+  <h1>Halo, Grumpilan!</h1>
+  <p>Edit <code>src/components/App.grum</code> untuk mulai membangun aplikasi.</p>
+  <button onclick={increment}>
+    Diklik {count} kali
+  </button>
+</main>
+
+<style>
+  .container {
+    max-width: 640px;
+    margin: 4rem auto;
+    padding: 2rem;
+    text-align: center;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    color: #0f172a;
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    color: #475569;
+  }
+
+  button {
+    padding: 0.65rem 1.25rem;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #1d4ed8;
+  }
+</style>

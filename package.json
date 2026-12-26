@@ -1,0 +1,50 @@
+{
+  "name": "grumpilan",
+  "version": "0.0.1",
+  "description": "Zero-config frontend framework and build tool with fine-grained reactivity (.grum)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "grumpilan": "./bin/grumpilan.js",
+    "grum": "./bin/grumpilan.js"
+  },
+  "main": "./dist/config.js",
+  "types": "./dist/types/config.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/config.d.ts",
+      "import": "./dist/config.js"
+    },
+    "./runtime": {
+      "types": "./dist/types/runtime/index.d.ts",
+      "import": "./dist/runtime.js"
+    }
+  },
+  "files": [
+    "dist",
+    "bin",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "node -e \"import('node:fs').then(fs=>fs.rmSync('.test-dist',{recursive:true,force:true}))\" && tsc -p tsconfig.test.json && node --test \".test-dist/tests/*.test.js\"",
+    "build:pkg": "node scripts/build-pkg.mjs"
+  },
+  "dependencies": {
+    "acorn": "^8.19.2",
+    "chokidar": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "magic-string": "^1.5.3",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2"
+  }
+}
